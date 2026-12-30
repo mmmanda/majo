@@ -178,10 +178,9 @@ footer a { color: var(--suave); }
 .logro em { font-style: normal; font-weight: 700; font-size: .8rem; color: var(--acento); background: var(--fondo); border-radius: 999px; padding: 2px 8px; flex: none; }
 .logro.secreto { border-style: dashed; }
 
-/* Botón «Jugar en la web» de la wiki */
+/* aviso bajo el título de un artículo */
 .jugar-web { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 6px 0 18px; }
 .jugar-web span { font-size: .9rem; color: var(--suave); }
-.pie .jugar { font-weight: 700; }
 
 /* rótulo «Juegos extra» del menú de la wiki */
 nav a.extra { font-weight: 700; opacity: .8; }
