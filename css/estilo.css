@@ -186,3 +186,10 @@ footer a { color: var(--suave); }
 /* rótulo «Juegos extra» del menú de la wiki */
 nav a.extra { font-weight: 700; opacity: .8; }
 #extra h2 { margin-top: 26px; }
+
+/* galerías de imágenes (Juegos Cancelados) */
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 1em 0; }
+.galeria.chica { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.articulo figure { margin: 0; }
+.articulo figure img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.articulo figcaption { font-size: .82rem; color: var(--suave); margin-top: 4px; }

@@ -14,19 +14,6 @@ const JUEGOS = {
   'chulins-adventure': { q: '?level=1-1', x: () => G.player.x, skip: () => { if (G.dialog) Input.just.confirm = true; } },
   'joshua-2d': { q: '?level=1-1', x: () => G.player.x, skip: () => { if (G.dialog) Input.just.confirm = true; } },
   'pancho': { q: '?level=1', x: () => G.player.x, skip: () => { if (screen === 'name') { ScreenName.el.value = 'Prueba'; ScreenName.submit(); } if (G.dialog) Input.just.confirm = true; } },
-  'jary': {
-    q: '', x: () => __G.world.player.x, skip: () => {},
-    entrar: async (p) => {
-      await p.touchscreen.tap(400, 30); await sleep(600);
-      const box = await p.locator('canvas').first().boundingBox();
-      const at = (x, y) => [box.x + x * box.width / 384, box.y + y * box.height / 216];
-      await p.touchscreen.tap(...at(192, 90)); await sleep(200);
-      await p.touchscreen.tap(...at(192, 90)); await sleep(400);
-      await p.touchscreen.tap(...at(192, 180)); await sleep(200);
-      const press = async (i) => { await p.evaluate((i) => INPUT.nativePad(i, true), i); await sleep(80); await p.evaluate((i) => INPUT.nativePad(i, false), i); await sleep(150); };
-      await press(1); await press(0); await sleep(1900);
-    },
-  },
   'majo-maker': {
     q: '', x: () => Play.A.G.player.x, skip: () => { const G = Play.A.G; if (G.dialog) Play.A.Input.just.confirm = true; },
     entrar: async (p) => { await sleep(1500); await p.evaluate(() => { Store.settings.seen.help = true; Modals.closeAll(); Play.start(EXAMPLES()[2], 'play'); }); await sleep(800); },
@@ -67,7 +54,7 @@ const JUEGOS = {
   await p.goto(BASE + 'wiki/'); await sleep(500);
   await p.screenshot({ path: CAP + 'wiki-inicio.png', fullPage: true });
   const enlaces = await p.evaluate(() => [...document.querySelectorAll('a.jugar')].map((a) => a.href));
-  for (const art of ['chulins-adventure', 'joshua-2d', 'pancho', 'jary', 'majo-maker']) {
+  for (const art of ['chulins-adventure', 'joshua-2d', 'pancho', 'majo-maker']) {
     await p.goto(BASE + 'wiki/' + art + '.html');
     const h = await p.evaluate(() => { const a = document.querySelector('.jugar-web a'); return a && a.href; });
     enlaces.push(h);
