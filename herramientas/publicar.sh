@@ -2,37 +2,39 @@
 # Publica la web de MaJo (wiki + juegos jugables) en https://135.181.107.239/majo/
 #   bash ~/juegos/publicar.sh            -> arma con lo que hay en las carpetas
 #   bash ~/juegos/publicar.sh --traer    -> antes hace git pull (solo avance rápido) en cada carpeta
-# Fuentes (cada una es un clon o un worktree de su rama):
-#   majo/       repo mmmanda/majo, rama claude/wiki-hetzner (la wiki y la portada)
-#   chulin/     Juegos, rama ccr-0c5c1338-aqjm86  -> chulins-adventure/web
-#   joshua/     Juegos, rama ccr-4a9b8917-8yx35y  -> joshua-2d/web
-#   pancho/     Juegos, rama ccr-dd9e4f9e-6wlhop  -> pancho/web
-#   jary/       Juegos, rama ccr-2215454e-jwei9k  -> juego
-#   majomaker/  Juegos, rama ccr-a7eeaab2-6k86nu  -> majo-maker/web
-#   novela/     Juegos, rama claude/novela-visual  -> novela/web (El Último Timbre)
-#   ok/         Juegos, rama claude/new-session-351pqh, SOLO LECTURA: armar-ok.sh compila su web en ok-dist/
-# Object Khaos: se publica y se lee, pero NUNCA se modifica su código ni se commitea en su rama.
+# Fuentes:
+#   majo/    repo mmmanda/majo, rama claude/wiki-hetzner (la wiki y la portada)
+#   todos/   worktree SOLO DE LECTURA de repo/ con la rama única de mmmanda/Juegos (claude/magical-pasteur-nz1dtb):
+#            todos los juegos salen de ahí. Si no existe, se crea solo.
+# Object Khaos: se publica y se lee, pero NUNCA se modifica su código desde acá.
 # Su versión web sale de ok-dist con ok-web.js inyectado (sin multijugador ni pedidos a Firebase).
 set -euo pipefail
 cd /home/bondisar/juegos
 exec 9>.publicar.candado; flock 9
 if [ "${1:-}" = "--traer" ]; then
-  for d in majo chulin joshua pancho jary majomaker novela; do (cd $d && git pull -q --ff-only) || echo "No se pudo traer $d (sigue con lo que hay)"; done
+  (cd majo && git pull -q --ff-only) || echo "No se pudo traer majo (sigue con lo que hay)"
+fi
+# los juegos: con --traer se actualizan; sin --traer quedan como estaban
+RAMA=claude/magical-pasteur-nz1dtb
+if [ "${1:-}" = "--traer" ] || [ ! -d todos ]; then
+  git -C repo fetch -q origin "+refs/heads/$RAMA:refs/remotes/origin/$RAMA" || echo "No se pudieron traer los juegos (sigue con lo que hay)"
+  if [ -d todos ]; then git -C todos checkout -q --detach "origin/$RAMA"
+  else git -C repo worktree add -q --detach "$PWD/todos" "origin/$RAMA"; fi
 fi
 N=publico.nuevo
 rm -rf "$N"; mkdir -p "$N/jugar"
 rsync -a --exclude .git --exclude README.md --exclude CLAUDE.md --exclude herramientas majo/ "$N/"
 copiar() { rsync -a --delete "$1/" "$N/jugar/$2/"; }
-copiar chulin/chulins-adventure/web chulins-adventure
-copiar joshua/joshua-2d/web joshua-2d
-copiar pancho/pancho/web pancho
-copiar jary/juego jary
-copiar majomaker/majo-maker/web majo-maker
-copiar novela/novela/web el-ultimo-timbre
+copiar todos/chulins-adventure/web chulins-adventure
+copiar todos/joshua-2d/web joshua-2d
+copiar todos/pancho/web pancho
+copiar todos/juego jary
+copiar todos/majo-maker/web majo-maker
+copiar todos/novela/web el-ultimo-timbre
 # versión en los archivos de la novela: el navegador no usa copias viejas (JS, CSS y sprites)
 sed -i "s/__V__/$(date +%s)/g" "$N/jugar/el-ultimo-timbre/index.html"
-# Object Khaos: se compila solo si cambió su rama (con --traer, la trae antes)
-bash majo/herramientas/armar-ok.sh $( [ "${1:-}" = "--traer" ] && echo --traer ) || echo "No se pudo armar Object Khaos (se publica la versión anterior si existe)"
+# Object Khaos: se compila solo si cambió su carpeta
+bash majo/herramientas/armar-ok.sh || echo "No se pudo armar Object Khaos (se publica la versión anterior si existe)"
 if [ -d ok-dist ]; then
   rsync -a --delete --exclude .commit ok-dist/ "$N/jugar/object-khaos/"
   cp majo/herramientas/ok-web.js "$N/jugar/object-khaos/web-solo.js"
